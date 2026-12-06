@@ -5,17 +5,26 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
  * Talks to the free Open-Meteo API (no API key needed).
- *   Step 1: city name -> latitude/longitude   (geocoding API)
- *   Step 2: latitude/longitude -> weather     (forecast API)
+ * Step 1: city name -> latitude/longitude (geocoding API)
+ * Step 2: latitude/longitude -> weather (forecast API)
  */
 public class WeatherService {
 
     private final HttpClient client = HttpClient.newHttpClient();
+
+    // Observer pattern: everyone who wants to know when new weather comes in
+    private final List<WeatherListener> listeners = new ArrayList<>();
+
+    public void addListener(WeatherListener listener) {
+        listeners.add(listener);
+    }
 
     public Weather getWeatherForCity(String city) throws IOException, InterruptedException {
         // ---- Step 1: find the city's coordinates ----
@@ -51,7 +60,13 @@ public class WeatherService {
         double wind = getNumber(current, "wind_speed_10m");
 
         String location = (region == null) ? name : name + ", " + region;
-        return new Weather(location, temp, code, wind);
+        Weather weather = new Weather(location, temp, code, wind);
+
+        // tell all the listeners (like RainAlert) about the new weather
+        for (WeatherListener listener : listeners) {
+            listener.onWeatherUpdate(weather);
+        }
+        return weather;
     }
 
     /** Sends a GET request and returns the response body as text. */
@@ -68,7 +83,7 @@ public class WeatherService {
     // Real projects usually use a library like Gson or Jackson for this.
     // We keep it simple here so there's nothing extra to install.
 
-    /** Finds the first  "key": 12.34  in the JSON and returns the number. */
+    /** Finds the first "key": 12.34 in the JSON and returns the number. */
     private static double getNumber(String json, String key) {
         Matcher m = Pattern.compile("\"" + key + "\"\\s*:\\s*(-?[0-9.]+)").matcher(json);
         if (!m.find()) {
@@ -77,7 +92,7 @@ public class WeatherService {
         return Double.parseDouble(m.group(1));
     }
 
-    /** Finds the first  "key": "text"  in the JSON and returns the text, or null. */
+    /** Finds the first "key": "text" in the JSON and returns the text, or null. */
     private static String getString(String json, String key) {
         Matcher m = Pattern.compile("\"" + key + "\"\\s*:\\s*\"([^\"]*)\"").matcher(json);
         return m.find() ? m.group(1) : null;
