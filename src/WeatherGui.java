@@ -74,11 +74,11 @@ public class WeatherGui extends JFrame {
         new SwingWorker<Weather, Void>() {
             @Override
             protected Weather doInBackground() throws Exception {
-                return service.getWeatherForCity(city); // runs in the background
+                return service.getWeatherForCity(city);   // runs in the background
             }
 
             @Override
-            protected void done() { // runs back on the window's thread
+            protected void done() {                        // runs back on the window's thread
                 try {
                     Weather w = get();
                     locationLabel.setText(w.getLocation());
@@ -98,4 +98,4 @@ public class WeatherGui extends JFrame {
         // Swing windows should be created on Swing's own thread
         SwingUtilities.invokeLater(() -> new WeatherGui().setVisible(true));
     }
-}
+}

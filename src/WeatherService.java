@@ -12,8 +12,8 @@ import java.util.regex.Pattern;
 
 /**
  * Talks to the free Open-Meteo API (no API key needed).
- * Step 1: city name -> latitude/longitude (geocoding API)
- * Step 2: latitude/longitude -> weather (forecast API)
+ *   Step 1: city name -> latitude/longitude   (geocoding API)
+ *   Step 2: latitude/longitude -> weather     (forecast API)
  */
 public class WeatherService {
 
@@ -83,7 +83,7 @@ public class WeatherService {
     // Real projects usually use a library like Gson or Jackson for this.
     // We keep it simple here so there's nothing extra to install.
 
-    /** Finds the first "key": 12.34 in the JSON and returns the number. */
+    /** Finds the first  "key": 12.34  in the JSON and returns the number. */
     private static double getNumber(String json, String key) {
         Matcher m = Pattern.compile("\"" + key + "\"\\s*:\\s*(-?[0-9.]+)").matcher(json);
         if (!m.find()) {
@@ -92,9 +92,9 @@ public class WeatherService {
         return Double.parseDouble(m.group(1));
     }
 
-    /** Finds the first "key": "text" in the JSON and returns the text, or null. */
+    /** Finds the first  "key": "text"  in the JSON and returns the text, or null. */
     private static String getString(String json, String key) {
         Matcher m = Pattern.compile("\"" + key + "\"\\s*:\\s*\"([^\"]*)\"").matcher(json);
         return m.find() ? m.group(1) : null;
     }
-}
+}
