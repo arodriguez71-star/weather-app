@@ -9,6 +9,7 @@ public class Main {
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
         WeatherService service = new WeatherService();
+        service.addListener(new RainAlert()); // prints a rain alert when it's raining
 
         System.out.println("=== Weather App ===");
 

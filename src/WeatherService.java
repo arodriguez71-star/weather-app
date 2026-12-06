@@ -5,6 +5,8 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -16,6 +18,13 @@ import java.util.regex.Pattern;
 public class WeatherService {
 
     private final HttpClient client = HttpClient.newHttpClient();
+
+    // Observer pattern: everyone who wants to know when new weather comes in
+    private final List<WeatherListener> listeners = new ArrayList<>();
+
+    public void addListener(WeatherListener listener) {
+        listeners.add(listener);
+    }
 
     public Weather getWeatherForCity(String city) throws IOException, InterruptedException {
         // ---- Step 1: find the city's coordinates ----
@@ -51,7 +60,13 @@ public class WeatherService {
         double wind = getNumber(current, "wind_speed_10m");
 
         String location = (region == null) ? name : name + ", " + region;
-        return new Weather(location, temp, code, wind);
+        Weather weather = new Weather(location, temp, code, wind);
+
+        // tell all the listeners (like RainAlert) about the new weather
+        for (WeatherListener listener : listeners) {
+            listener.onWeatherUpdate(weather);
+        }
+        return weather;
     }
 
     /** Sends a GET request and returns the response body as text. */
