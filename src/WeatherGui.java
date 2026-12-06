@@ -98,4 +98,4 @@ public class WeatherGui extends JFrame {
         // Swing windows should be created on Swing's own thread
         SwingUtilities.invokeLater(() -> new WeatherGui().setVisible(true));
     }
-}
+}
